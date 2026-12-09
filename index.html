@@ -3,61 +3,42 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>MusicWave | موزیک پلیر</title>
+<title>موزیک پلیر</title>
 
 <style>
-* {
-    box-sizing: border-box;
-}
-
 body {
     margin: 0;
     padding: 15px;
     font-family: Tahoma, sans-serif;
-    background: #ffffff;
-    color: #222;
-}
-
-.header {
-    text-align: center;
-    margin: 25px 0 30px;
-}
-
-.header h1 {
-    color: #087de1;
-    font-size: 30px;
-}
-
-.header p {
-    color: #777;
+    background: white;
 }
 
 .song {
     width: 100%;
+    box-sizing: border-box;
     background: #eeeeee;
-    padding: 18px;
-    margin-bottom: 18px;
-    border-radius: 12px;
+    padding: 15px;
+    margin-bottom: 15px;
+    border-radius: 8px;
 }
 
 .song-name {
     text-align: center;
     font-weight: bold;
-    font-size: 18px;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
 }
 
 audio {
     display: block;
     width: 100%;
     height: 60px;
-    margin: 12px 0;
+    margin: 15px 0;
 }
 
 .description {
     text-align: center;
-    margin-top: 12px;
+    width: 100%;
+    margin-top: 10px;
     line-height: 1.8;
     white-space: pre-wrap;
 }
@@ -65,12 +46,13 @@ audio {
 .download-box {
     display: block;
     width: 100%;
+    box-sizing: border-box;
     background: #087de1;
     color: white;
     text-align: center;
     text-decoration: none;
     padding: 13px;
-    margin-top: 12px;
+    margin-top: 10px;
     border-radius: 8px;
     font-size: 16px;
     font-weight: bold;
@@ -80,49 +62,40 @@ audio {
     background: #0565bb;
 }
 
-#status {
-    text-align: center;
-    padding: 20px;
-    color: #777;
+.download-icon {
+    font-size: 21px;
+    margin-left: 8px;
 }
 
-.footer {
+#status {
     text-align: center;
-    color: #999;
-    margin-top: 35px;
-    font-size: 13px;
+    padding: 15px;
+    color: #777;
 }
 </style>
 </head>
 
 <body>
 
-<div class="header">
-    <h1>🎵 MusicWave</h1>
-    <p>به موزیک پلیر ما خوش آمدید</p>
-</div>
+<h2 style="text-align:center;">🎵 موزیک پلیر</h2>
 
 <div id="status">در حال بارگذاری آهنگ‌ها...</div>
 
 <div id="songs"></div>
 
-<div class="footer">
-    MusicWave
-</div>
-
 <script>
 
-async function loadSongs() {
+async function showSongs() {
 
     const container = document.getElementById("songs");
     const status = document.getElementById("status");
 
     try {
 
-        const response = await fetch("./songs.json");
+        const response = await fetch("./songs.json?v=" + Date.now());
 
         if (!response.ok) {
-            throw new Error("songs.json پیدا نشد");
+            throw new Error("خطا در دریافت آهنگ‌ها");
         }
 
         const songs = await response.json();
@@ -134,7 +107,7 @@ async function loadSongs() {
             return;
         }
 
-        songs.forEach(song => {
+        songs.forEach((song) => {
 
             const box = document.createElement("div");
             box.className = "song";
@@ -153,19 +126,21 @@ async function loadSongs() {
 
             audio.appendChild(source);
 
+            const downloadLink = document.createElement("a");
+            downloadLink.className = "download-box";
+            downloadLink.href = song.url;
+            downloadLink.download = "";
+
+            downloadLink.innerHTML =
+                '<span class="download-icon">⬇</span> دانلود آهنگ';
+
             const description = document.createElement("div");
             description.className = "description";
             description.textContent = song.description || "";
 
-            const download = document.createElement("a");
-            download.className = "download-box";
-            download.href = song.url;
-            download.download = "";
-            download.textContent = "⬇ دانلود آهنگ";
-
             box.appendChild(name);
             box.appendChild(audio);
-            box.appendChild(download);
+            box.appendChild(downloadLink);
             box.appendChild(description);
 
             container.appendChild(box);
@@ -176,7 +151,7 @@ async function loadSongs() {
 
     } catch (error) {
 
-        status.textContent = "خطا در بارگذاری آهنگ‌ها. فایل songs.json را بررسی کنید.";
+        status.textContent = "خطا در بارگذاری آهنگ‌ها.";
 
         console.error(error);
 
@@ -184,7 +159,7 @@ async function loadSongs() {
 
 }
 
-loadSongs();
+showSongs();
 
 </script>
 
