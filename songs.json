@@ -3,12 +3,10 @@
     "name": "آهنگ اول",
     "url": "./music/qwer.mp3",
     "description": "اولین آهنگ MusicWave"
-  }
-]
-[
+  },
   {
-    "name": "آهنگ دوم",
-    "url": "./music/music_اینقدر منم منم نکن برای من.mp3",
-    "description": "اولین آهنگ MusicWave"
+    "name": "اینقدر منم منم نکن",
+    "url": "./music/اینقدر منم منم نکن.mp3",
+    "description": "آهنگ دوم MusicWave"
   }
 ]
