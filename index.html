@@ -3,42 +3,61 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>موزیک پلیر</title>
+
+<title>MusicWave | موزیک پلیر</title>
 
 <style>
+* {
+    box-sizing: border-box;
+}
+
 body {
     margin: 0;
     padding: 15px;
     font-family: Tahoma, sans-serif;
-    background: white;
+    background: #ffffff;
+    color: #222;
+}
+
+.header {
+    text-align: center;
+    margin: 25px 0 30px;
+}
+
+.header h1 {
+    color: #087de1;
+    font-size: 30px;
+}
+
+.header p {
+    color: #777;
 }
 
 .song {
     width: 100%;
-    box-sizing: border-box;
     background: #eeeeee;
-    padding: 15px;
-    margin-bottom: 15px;
-    border-radius: 8px;
+    padding: 18px;
+    margin-bottom: 18px;
+    border-radius: 12px;
 }
 
 .song-name {
     text-align: center;
     font-weight: bold;
-    margin-bottom: 10px;
+    font-size: 18px;
+    margin-bottom: 12px;
 }
 
 audio {
     display: block;
     width: 100%;
     height: 60px;
-    margin: 15px 0;
+    margin: 12px 0;
 }
 
 .description {
     text-align: center;
-    width: 100%;
-    margin-top: 10px;
+    margin-top: 12px;
     line-height: 1.8;
     white-space: pre-wrap;
 }
@@ -46,13 +65,12 @@ audio {
 .download-box {
     display: block;
     width: 100%;
-    box-sizing: border-box;
     background: #087de1;
     color: white;
     text-align: center;
     text-decoration: none;
     padding: 13px;
-    margin-top: 10px;
+    margin-top: 12px;
     border-radius: 8px;
     font-size: 16px;
     font-weight: bold;
@@ -62,217 +80,61 @@ audio {
     background: #0565bb;
 }
 
-.download-icon {
-    font-size: 21px;
-    margin-left: 8px;
-}
-
-button {
-    padding: 8px 14px;
-    margin: 5px;
-    cursor: pointer;
-}
-
-textarea {
-    width: 100%;
-    box-sizing: border-box;
-    min-height: 65px;
-    margin-top: 10px;
-    padding: 8px;
-}
-
-#adminPanel {
-    display: none;
-    margin-bottom: 20px;
-}
-
-.move-buttons {
+#status {
     text-align: center;
-    margin-top: 10px;
+    padding: 20px;
+    color: #777;
 }
 
-.move-buttons button {
-    background: #333;
-    color: white;
-    border: none;
-    border-radius: 5px;
+.footer {
+    text-align: center;
+    color: #999;
+    margin-top: 35px;
+    font-size: 13px;
 }
 </style>
 </head>
 
 <body>
 
-<h2 style="text-align:center;">موزیک پلیر</h2>
-
-<div id="adminSection">
-    <input type="password" id="adminPassword" placeholder="رمز مدیریت">
-    <button onclick="login()">ورود مدیر</button>
-    <button onclick="logout()">خروج مدیر</button>
+<div class="header">
+    <h1>🎵 MusicWave</h1>
+    <p>به موزیک پلیر ما خوش آمدید</p>
 </div>
 
-<div id="adminPanel">
-
-    <h3>پنل مدیریت</h3>
-
-    <input type="file" id="file" accept="audio/*">
-
-    <textarea id="newDescription"
-    placeholder="توضیحات آهنگ"></textarea>
-
-    <button onclick="uploadSong()">آپلود آهنگ</button>
-
-</div>
+<div id="status">در حال بارگذاری آهنگ‌ها...</div>
 
 <div id="songs"></div>
 
+<div class="footer">
+    MusicWave
+</div>
+
 <script>
 
-let db;
-let objectURLs = [];
-
-const request = indexedDB.open("MyMusic", 1);
-
-request.onupgradeneeded = function(event) {
-    db = event.target.result;
-
-    if (!db.objectStoreNames.contains("songs")) {
-        db.createObjectStore("songs", {
-            keyPath: "id",
-            autoIncrement: true
-        });
-    }
-};
-
-request.onsuccess = function(event) {
-    db = event.target.result;
-    showSongs();
-    updateAdminPanel();
-};
-
-request.onerror = function() {
-    alert("خطا در اتصال به دیتابیس");
-};
-
-
-// ورود مدیر
-function login() {
-    const password =
-        document.getElementById("adminPassword").value;
-
-    if (password === "1234") {
-        sessionStorage.setItem("musicAdmin", "true");
-        updateAdminPanel();
-        showSongs();
-        alert("ورود موفقیت‌آمیز بود");
-    } else {
-        alert("رمز اشتباه است");
-    }
-}
-
-
-// خروج مدیر
-function logout() {
-    sessionStorage.removeItem("musicAdmin");
-    updateAdminPanel();
-    showSongs();
-}
-
-
-// بررسی مدیر
-function isAdmin() {
-    return sessionStorage.getItem("musicAdmin") === "true";
-}
-
-
-// نمایش پنل مدیریت
-function updateAdminPanel() {
-    document.getElementById("adminPanel").style.display =
-        isAdmin() ? "block" : "none";
-}
-
-
-// آپلود آهنگ
-function uploadSong() {
-
-    if (!isAdmin()) return;
-
-    const fileInput = document.getElementById("file");
-    const file = fileInput.files[0];
-
-    if (!file) {
-        alert("لطفاً یک آهنگ انتخاب کنید");
-        return;
-    }
-
-    if (!file.type.startsWith("audio/")) {
-        alert("فایل صوتی انتخاب کنید");
-        return;
-    }
-
-    if (file.size > 200 * 1024 * 1024) {
-        alert("حجم فایل نباید بیشتر از ۲۰۰ مگابایت باشد");
-        return;
-    }
-
-    const song = {
-        name: file.name,
-        originalName: file.name,
-        audio: file,
-        description: document.getElementById("newDescription").value,
-        order: Date.now()
-    };
-
-    const transaction = db.transaction("songs", "readwrite");
-
-    transaction.objectStore("songs").add(song);
-
-    transaction.oncomplete = function() {
-        alert("آهنگ اضافه شد");
-
-        fileInput.value = "";
-        document.getElementById("newDescription").value = "";
-
-        showSongs();
-    };
-
-    transaction.onerror = function() {
-        alert("خطا در ذخیره آهنگ");
-    };
-}
-
-
-// دریافت آهنگ‌ها
-function showSongs() {
+async function loadSongs() {
 
     const container = document.getElementById("songs");
+    const status = document.getElementById("status");
 
-    container.querySelectorAll("audio").forEach(audio => {
-        audio.pause();
-        audio.removeAttribute("src");
-        audio.load();
-    });
+    try {
 
-    objectURLs.forEach(url => URL.revokeObjectURL(url));
-    objectURLs = [];
+        const response = await fetch("./songs.json");
 
-    container.innerHTML = "";
+        if (!response.ok) {
+            throw new Error("songs.json پیدا نشد");
+        }
 
-    const transaction = db.transaction("songs", "readonly");
-    const store = transaction.objectStore("songs");
-    const request = store.getAll();
+        const songs = await response.json();
 
-    request.onsuccess = function() {
+        container.innerHTML = "";
 
-        const songs = request.result;
+        if (!Array.isArray(songs) || songs.length === 0) {
+            status.textContent = "هنوز آهنگی اضافه نشده است.";
+            return;
+        }
 
-        // مرتب‌سازی بر اساس ترتیب ذخیره‌شده
-        songs.sort((a, b) => {
-            const orderA = a.order ?? a.id;
-            const orderB = b.order ?? b.id;
-            return orderB - orderA;
-        });
-
-        songs.forEach((song, index) => {
+        songs.forEach(song => {
 
             const box = document.createElement("div");
             box.className = "song";
@@ -283,191 +145,46 @@ function showSongs() {
 
             const audio = document.createElement("audio");
             audio.controls = true;
+            audio.preload = "none";
 
-            const originalName =
-                song.originalName || song.name || "music";
+            const source = document.createElement("source");
+            source.src = song.url;
+            source.type = "audio/mpeg";
 
-            const audioFile = new File(
-                [song.audio],
-                originalName,
-                { type: song.audio.type || "audio/mpeg" }
-            );
+            audio.appendChild(source);
 
-            const audioURL = URL.createObjectURL(audioFile);
-            objectURLs.push(audioURL);
-            audio.src = audioURL;
-
-            // دانلود
-            const downloadLink = document.createElement("a");
-            downloadLink.className = "download-box";
-            downloadLink.href = audioURL;
-            downloadLink.download = originalName;
-
-            downloadLink.innerHTML =
-                '<span class="download-icon">⬇</span> دانلود با کیفیت 320';
-
-            // توضیحات
             const description = document.createElement("div");
             description.className = "description";
             description.textContent = song.description || "";
 
+            const download = document.createElement("a");
+            download.className = "download-box";
+            download.href = song.url;
+            download.download = "";
+            download.textContent = "⬇ دانلود آهنگ";
+
             box.appendChild(name);
             box.appendChild(audio);
-            box.appendChild(downloadLink);
+            box.appendChild(download);
             box.appendChild(description);
 
-
-            if (isAdmin()) {
-
-                // جابه‌جایی آهنگ‌ها
-                const moveButtons = document.createElement("div");
-                moveButtons.className = "move-buttons";
-
-                const upButton = document.createElement("button");
-                upButton.textContent = "⬆️ انتقال به بالا";
-                upButton.disabled = index === 0;
-
-                upButton.onclick = function() {
-                    moveSong(songs, index, -1);
-                };
-
-                const downButton = document.createElement("button");
-                downButton.textContent = "⬇️ انتقال به پایین";
-                downButton.disabled = index === songs.length - 1;
-
-                downButton.onclick = function() {
-                    moveSong(songs, index, 1);
-                };
-
-                moveButtons.appendChild(upButton);
-                moveButtons.appendChild(downButton);
-
-                box.appendChild(moveButtons);
-
-
-                // ویرایش توضیحات
-                const editBox = document.createElement("textarea");
-                editBox.value = song.description || "";
-                editBox.placeholder = "ویرایش توضیحات";
-
-                const saveButton = document.createElement("button");
-                saveButton.textContent = "ذخیره توضیحات";
-
-                saveButton.onclick = function() {
-                    saveDescription(song.id, editBox.value);
-                };
-
-                // حذف آهنگ
-                const deleteButton = document.createElement("button");
-                deleteButton.textContent = "حذف آهنگ";
-
-                deleteButton.onclick = function() {
-                    deleteSong(song.id);
-                };
-
-                box.appendChild(editBox);
-                box.appendChild(saveButton);
-                box.appendChild(deleteButton);
-            }
-
             container.appendChild(box);
+
         });
-    };
-}
 
+        status.textContent = "";
 
-// جابه‌جایی آهنگ
-function moveSong(songs, index, direction) {
+    } catch (error) {
 
-    if (!isAdmin()) return;
+        status.textContent = "خطا در بارگذاری آهنگ‌ها. فایل songs.json را بررسی کنید.";
 
-    const otherIndex = index + direction;
+        console.error(error);
 
-    if (otherIndex < 0 || otherIndex >= songs.length) return;
-
-    const currentSong = songs[index];
-    const otherSong = songs[otherIndex];
-
-    const currentOrder = currentSong.order ?? currentSong.id;
-    const otherOrder = otherSong.order ?? otherSong.id;
-
-    const transaction = db.transaction("songs", "readwrite");
-    const store = transaction.objectStore("songs");
-
-    currentSong.order = otherOrder;
-    otherSong.order = currentOrder;
-
-    store.put(currentSong);
-    store.put(otherSong);
-
-    transaction.oncomplete = function() {
-        showSongs();
-    };
-
-    transaction.onerror = function() {
-        alert("خطا در تغییر ترتیب آهنگ‌ها");
-    };
-}
-
-
-// ذخیره توضیحات
-function saveDescription(id, newDescription) {
-
-    if (!isAdmin()) return;
-
-    const transaction = db.transaction("songs", "readwrite");
-    const store = transaction.objectStore("songs");
-    const request = store.get(id);
-
-    let saved = false;
-
-    request.onsuccess = function() {
-
-        const song = request.result;
-
-        if (!song) return;
-
-        song.description = newDescription;
-
-        store.put(song);
-
-        saved = true;
-    };
-
-    transaction.oncomplete = function() {
-        if (saved) {
-            alert("توضیحات ذخیره شد");
-            showSongs();
-        }
-    };
-
-    transaction.onerror = function() {
-        alert("خطا در ذخیره توضیحات");
-    };
-}
-
-
-// حذف آهنگ
-function deleteSong(id) {
-
-    if (!isAdmin()) return;
-
-    if (!confirm("آیا از حذف این آهنگ مطمئن هستید؟")) {
-        return;
     }
 
-    const transaction = db.transaction("songs", "readwrite");
-
-    transaction.objectStore("songs").delete(id);
-
-    transaction.oncomplete = function() {
-        showSongs();
-    };
-
-    transaction.onerror = function() {
-        alert("خطا در حذف آهنگ");
-    };
 }
+
+loadSongs();
 
 </script>
 
