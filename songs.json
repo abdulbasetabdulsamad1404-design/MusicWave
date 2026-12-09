@@ -5,8 +5,7 @@
     "description": "اولین آهنگ MusicWave"
   },
   {
-    "name": "اینقدر منم منم نکن",
-    "url": "./music/اینقدر منم منم نکن برای من.mp3",
-    "description": "آهنگ دوم MusicWave"
-  }
-]
+  "name": "اینقدر منم منم نکن برای من",
+  "url": "./music/song2.mp3",
+  "description": "آهنگ دوم MusicWave"
+}
